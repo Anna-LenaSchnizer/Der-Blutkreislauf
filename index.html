@@ -1,0 +1,534 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Der Blutkreislauf</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:wght@700&display=swap">
+<style>
+/* Layout: links die große Kreislauf-Zeichnung mit Bedienleiste, rechts das Erklär-Panel (Schritte, Merksatz, Fachbegriffe). Unter 1000px untereinander. */
+:root{
+  --bg:#F4F6F9; --surface:#FFFFFF; --ink:#18212C; --muted:#566273; --line:#D6DCE5;
+  --red:#D5352D; --blue:#2763C8; --red-tint:#F6CFCB; --blue-tint:#CBDCF4;
+  --organ:#E8EDF4; --organ-line:#C5CEDB; --focus:#E59A00;
+  --btn:#18212C; --btn-ink:#FFFFFF;
+  --font-display:'Bricolage Grotesque','Atkinson Hyperlegible',system-ui,sans-serif;
+  --font-body:'Atkinson Hyperlegible',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#12171E; --surface:#1B222C; --ink:#E9EDF2; --muted:#A2AEBD; --line:#2C3643;
+    --red:#FF6B62; --blue:#6AA3FF; --red-tint:#4D2926; --blue-tint:#1E3659;
+    --organ:#232C38; --organ-line:#3A4656; --focus:#FFC53D;
+    --btn:#E9EDF2; --btn-ink:#12171E; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#12171E; --surface:#1B222C; --ink:#E9EDF2; --muted:#A2AEBD; --line:#2C3643;
+  --red:#FF6B62; --blue:#6AA3FF; --red-tint:#4D2926; --blue-tint:#1E3659;
+  --organ:#232C38; --organ-line:#3A4656; --focus:#FFC53D;
+  --btn:#E9EDF2; --btn-ink:#12171E; color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{
+  background:var(--bg); color:var(--ink); font-family:var(--font-body); font-size:17px; line-height:1.5;
+  padding-block:20px 32px;
+  padding-left:max(16px,env(safe-area-inset-left,0px));
+  padding-right:max(16px,env(safe-area-inset-right,0px));
+}
+.wrap{max-width:1280px;margin:0 auto}
+header{margin-bottom:18px}
+h1{font-family:var(--font-display);font-weight:700;font-size:clamp(1.8rem,4vw,2.6rem);line-height:1.1;margin:0 0 6px;text-wrap:balance}
+header p{margin:0;color:var(--muted);max-width:62ch}
+.layout{display:grid;gap:20px;grid-template-columns:minmax(0,1fr)}
+@media (min-width:1000px){.layout{grid-template-columns:minmax(0,1.55fr) minmax(320px,1fr);align-items:start}}
+.stage,.card{background:var(--surface);border:1px solid var(--line);border-radius:14px}
+.stage{padding:12px}
+.card{padding:16px 18px}
+.panel{display:flex;flex-direction:column;gap:16px;min-width:0}
+svg#kreislauf{display:block;width:100%;height:auto;max-height:78vh;margin:0 auto}
+.controls{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;padding:12px 6px 6px}
+.btn{font:inherit;font-weight:700;background:var(--btn);color:var(--btn-ink);border:2px solid var(--btn);border-radius:10px;padding:8px 18px;min-height:44px;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--ink);border-color:var(--muted)}
+.btn[disabled]{opacity:.4;cursor:default}
+button:focus-visible,input:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.tempo,.chk{display:inline-flex;align-items:center;gap:8px;font-weight:700}
+.tempo input{width:140px;accent-color:var(--blue)}
+.tempo output{font-weight:400;color:var(--muted);min-width:3.2em}
+.chk input{width:20px;height:20px;accent-color:var(--blue)}
+.seg{display:inline-flex;flex-wrap:wrap;border:2px solid var(--muted);border-radius:10px;overflow:hidden}
+.seg button{font:inherit;font-weight:700;background:transparent;color:var(--ink);border:0;padding:8px 12px;min-height:40px;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--btn);color:var(--btn-ink)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 20px;padding:8px 6px 2px;color:var(--muted);font-size:.95rem}
+.legend span{display:inline-flex;align-items:center;gap:8px}
+.dot{width:14px;height:14px;border-radius:50%;display:inline-block}
+.dot.red{background:var(--red)} .dot.blue{background:var(--blue)}
+.kicker{font-size:.8rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:0 0 6px}
+h2{font-family:var(--font-display);font-weight:700;font-size:1.35rem;line-height:1.2;margin:0 0 8px;text-wrap:balance}
+.stepcard p.txt{margin:0;min-height:8.5em}
+.stepnav{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px}
+.stepnav button{font:inherit;font-weight:700;min-width:44px;min-height:44px;padding:0 12px;border-radius:999px;border:2px solid var(--muted);background:transparent;color:var(--ink);cursor:pointer}
+.stepnav button[aria-current="step"]{background:var(--btn);color:var(--btn-ink);border-color:var(--btn)}
+.stepbtns{display:flex;gap:10px;margin-top:12px}
+.merke{background:var(--organ);border-radius:10px;padding:12px 14px}
+.merke p{margin:0}
+dl{margin:0;display:grid;gap:8px}
+dt{font-weight:700}
+dd{margin:0;color:var(--muted)}
+.note{color:var(--muted);font-size:.92rem;margin:0}
+
+/* Zeichnung */
+svg text{font-family:var(--font-body)}
+.organ{fill:var(--organ);stroke:var(--organ-line);stroke-width:2}
+.tube{fill:none;stroke-linecap:round;stroke-linejoin:round}
+.halo{fill:none;stroke:var(--surface);stroke-width:23;stroke-linecap:butt}
+.glow{fill:none;stroke:var(--focus);stroke-width:30;stroke-linecap:round;stroke-linejoin:round;opacity:0;transition:opacity .3s}
+.glow.on{opacity:.5}
+.chamber{stroke-width:3}
+.chamber.blue{fill:var(--blue-tint);stroke:var(--blue)}
+.chamber.red{fill:var(--red-tint);stroke:var(--red)}
+.chamber.thick{stroke-width:7}
+.ring{fill:none;stroke:var(--focus);stroke-width:6;opacity:0;pointer-events:none}
+.ring.on{opacity:1;animation:pulse 1.2s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.35}}
+.cell{stroke:var(--surface);stroke-width:1}
+.hl{font-size:12.5px;font-weight:700;fill:var(--ink);text-anchor:middle}
+.organ-label{font-size:17px;font-weight:700;fill:var(--ink);text-anchor:middle}
+.vlabel{font-size:14px;font-weight:700;fill:var(--muted)}
+.no-labels .vlabel{display:none}
+.region{font-size:13px;letter-spacing:.08em;text-transform:uppercase;font-weight:700;fill:var(--muted)}
+.cap{font-size:13px;fill:var(--muted);text-anchor:middle}
+.tag{font-size:13px;font-weight:700}
+.gas circle{stroke-width:1.5}
+.gas.o2 circle{fill:var(--surface);stroke:var(--red)}
+.gas.co2 circle{fill:var(--organ);stroke:var(--muted)}
+.gas text{font-size:8.5px;font-weight:700;text-anchor:middle;dominant-baseline:central;fill:var(--ink)}
+svg [data-c]{transition:opacity .3s}
+svg[data-view="lunge"] [data-c="koerper"], svg[data-view="koerper"] [data-c="lunge"]{opacity:.14}
+@media (prefers-reduced-motion:reduce){.ring.on{animation:none} svg [data-c],.glow{transition:none}}
+</style>
+
+<div class="wrap">
+  <header>
+    <h1>Der Blutkreislauf</h1>
+    <p>Das Herz pumpt das Blut in einem doppelten Kreislauf: einmal durch die Lunge und einmal durch den ganzen Körper.</p>
+  </header>
+
+  <div class="layout">
+    <section class="stage" aria-label="Animation des Blutkreislaufs">
+      <svg id="kreislauf" data-view="alle" viewBox="0 0 760 680" role="img" aria-label="Schema des doppelten Blutkreislaufs: Das Herz pumpt Blut durch die Lunge und durch den Körper und wieder zurück zum Herzen.">
+        <defs>
+          <linearGradient id="gLung" gradientUnits="userSpaceOnUse" x1="300" y1="0" x2="500" y2="0">
+            <stop offset="0" style="stop-color:var(--blue-tint)"/><stop offset="1" style="stop-color:var(--red-tint)"/>
+          </linearGradient>
+          <linearGradient id="gBody" gradientUnits="userSpaceOnUse" x1="500" y1="0" x2="300" y2="0">
+            <stop offset="0" style="stop-color:var(--red-tint)"/><stop offset="1" style="stop-color:var(--blue-tint)"/>
+          </linearGradient>
+        </defs>
+
+        <g id="organs">
+          <g data-c="lunge">
+            <rect class="organ" x="292" y="78" width="104" height="84" rx="34"/>
+            <rect class="organ" x="404" y="78" width="104" height="84" rx="34"/>
+          </g>
+          <rect class="organ" data-c="koerper" x="292" y="548" width="216" height="84" rx="20"/>
+        </g>
+        <g id="glows"></g>
+        <g id="tubes"></g>
+        <g id="heart"></g>
+        <g id="gas"></g>
+        <g id="cells"></g>
+        <g id="heartLabels">
+          <text class="hl" id="t-ra" x="362" y="261"><tspan x="362" dy="-6">rechter</tspan><tspan x="362" dy="14">Vorhof</tspan></text>
+          <text class="hl" id="t-la" x="438" y="261"><tspan x="438" dy="-6">linker</tspan><tspan x="438" dy="14">Vorhof</tspan></text>
+          <text class="hl" id="t-rv" x="362" y="342"><tspan x="362" dy="-6">rechte</tspan><tspan x="362" dy="14">Kammer</tspan></text>
+          <text class="hl" id="t-lv" x="438" y="347"><tspan x="438" dy="-6">linke</tspan><tspan x="438" dy="14">Kammer</tspan></text>
+        </g>
+
+        <g id="labels">
+          <text x="400" y="222" class="organ-label">Herz</text>
+          <text x="400" y="408" class="cap" style="font-size:11px">Herzscheidewand</text>
+          <text x="397" y="432" class="tag" text-anchor="end" style="fill:var(--blue)">sauerstoffarm</text>
+          <text x="403" y="432" class="tag" text-anchor="start" style="fill:var(--red)">sauerstoffreich</text>
+
+          <text x="400" y="62" class="organ-label" data-c="lunge">Lunge</text>
+          <text x="400" y="184" class="cap" data-c="lunge">gibt CO₂ ab und nimmt O₂ auf</text>
+          <text x="400" y="538" class="organ-label" data-c="koerper">Körper (Organe, Muskeln, Gehirn)</text>
+          <text x="400" y="656" class="cap" data-c="koerper">gibt O₂ ab und nimmt CO₂ auf</text>
+
+          <text x="20" y="40" class="region" data-c="lunge">Lungenkreislauf</text>
+          <text x="740" y="668" class="region" text-anchor="end" data-c="koerper">Körperkreislauf</text>
+
+          <text class="vlabel" x="230" y="190" text-anchor="end" data-c="lunge">Lungenarterie</text>
+          <text class="vlabel" x="590" y="200" data-c="lunge">Lungenvene</text>
+          <text class="vlabel" x="640" y="470" text-anchor="end" data-c="koerper">Aorta</text>
+          <text class="vlabel" x="130" y="450" data-c="koerper">Hohlvene</text>
+        </g>
+      </svg>
+
+      <div class="controls">
+        <button id="play" class="btn" type="button">Pause</button>
+        <label class="tempo" for="tempo">Tempo
+          <input id="tempo" type="range" min="0.3" max="1.6" step="0.1" value="0.8">
+          <output id="tempoOut" for="tempo">80 %</output>
+        </label>
+        <div class="seg" role="group" aria-label="Ansicht">
+          <button type="button" data-view="alle" aria-pressed="true">Alles</button>
+          <button type="button" data-view="lunge" aria-pressed="false">Lungenkreislauf</button>
+          <button type="button" data-view="koerper" aria-pressed="false">Körperkreislauf</button>
+        </div>
+        <label class="chk" for="labels-toggle"><input id="labels-toggle" type="checkbox" checked> Beschriftung</label>
+      </div>
+      <div class="legend">
+        <span><i class="dot red"></i> sauerstoffreiches Blut</span>
+        <span><i class="dot blue"></i> sauerstoffarmes Blut</span>
+        <span>Das Bild zeigt das Herz von vorn: Die rechte Herzhälfte liegt links im Bild.</span>
+      </div>
+    </section>
+
+    <aside class="panel">
+      <section class="card stepcard" aria-labelledby="stepTitle">
+        <p class="kicker">Der Weg des Blutes</p>
+        <div class="stepnav" id="stepnav" role="group" aria-label="Schritte"></div>
+        <p class="kicker" id="stepKicker">Überblick</p>
+        <h2 id="stepTitle"></h2>
+        <p class="txt" id="stepText" aria-live="polite"></p>
+        <div class="stepbtns">
+          <button type="button" class="btn ghost" id="prev">Zurück</button>
+          <button type="button" class="btn" id="next">Weiter</button>
+        </div>
+      </section>
+
+      <section class="card merke">
+        <p class="kicker">Merke</p>
+        <p>Arterien führen vom Herzen weg. Venen führen zum Herzen hin. Das sagt nichts über den Sauerstoff im Blut: In der Lungenarterie fließt sauerstoffarmes Blut, in der Lungenvene sauerstoffreiches.</p>
+      </section>
+
+      <section class="card">
+        <p class="kicker">Fachbegriffe</p>
+        <dl>
+          <div><dt>Vorhof</dt><dd>Nimmt das Blut auf, das zum Herzen zurückkommt.</dd></div>
+          <div><dt>Kammer</dt><dd>Pumpt das Blut aus dem Herzen heraus.</dd></div>
+          <div><dt>Kapillaren</dt><dd>Haarfeine Gefäße. Hier tauscht das Blut Sauerstoff und Kohlenstoffdioxid aus.</dd></div>
+        </dl>
+        <p class="note" style="margin-top:12px">In Wirklichkeit ist sauerstoffarmes Blut dunkelrot, nicht blau. Die blaue Farbe hilft nur beim Lernen. Die Geschwindigkeit ist vereinfacht dargestellt.</p>
+      </section>
+    </aside>
+  </div>
+</div>
+
+<script>
+(function(){
+'use strict';
+var NS='http://www.w3.org/2000/svg';
+function $(s){return document.querySelector(s);}
+function el(n,a,p){var e=document.createElementNS(NS,n);for(var k in a){e.setAttribute(k,a[k]);}if(p){p.appendChild(e);}return e;}
+
+var RAX=362, LAX=438;
+
+/* ---- Weg des Blutes als geschlossene Schleife ---- */
+var V=[];
+function P(x,y,c,mark){V.push({x:x,y:y,c:!!c,mark:mark});}
+function wave(x0,x1,cy,n,m0,m1){
+  var s=V.length;
+  for(var i=0;i<=n;i++){
+    var u=i/n;
+    P(x0+(x1-x0)*u, cy+16*Math.sin(6*Math.PI*u)*Math.sin(Math.PI*u), false);
+  }
+  V[s].mark=m0; V[V.length-1].mark=m1;
+}
+P(240,200);
+P(240,120,true);
+wave(300,500,120,66,2,3);          /* Lunge */
+P(580,120,true);
+P(580,262,true);
+P(LAX,262,true,4);                 /* linker Vorhof -> linke Kammer */
+P(LAX,345,true,5);                 /* Aorta */
+P(650,345,true);
+P(650,590,true);
+wave(500,300,590,66,6,7);          /* Körper */
+P(120,590,true);
+P(120,262,true);
+P(RAX,262,true,0);                 /* rechter Vorhof -> rechte Kammer */
+P(RAX,345,true,1);                 /* Lungenarterie */
+P(240,345,true);
+P(240,200);
+
+function roundPath(pts,r){
+  var out=[],i,k;
+  for(i=0;i<pts.length;i++){
+    var p=pts[i];
+    if(!p.c){out.push([p.x,p.y]);continue;}
+    var a=pts[i-1],b=pts[i+1];
+    var la=Math.hypot(a.x-p.x,a.y-p.y), lb=Math.hypot(b.x-p.x,b.y-p.y);
+    var d=Math.min(r,la/2,lb/2);
+    var sx=p.x+(a.x-p.x)/la*d, sy=p.y+(a.y-p.y)/la*d;
+    var ex=p.x+(b.x-p.x)/lb*d, ey=p.y+(b.y-p.y)/lb*d;
+    for(k=0;k<=10;k++){
+      var t=k/10,m=1-t;
+      out.push([m*m*sx+2*m*t*p.x+t*t*ex, m*m*sy+2*m*t*p.y+t*t*ey]);
+    }
+  }
+  return out;
+}
+var D=roundPath(V,26);
+var cum=[0],i;
+for(i=1;i<D.length;i++){cum.push(cum[i-1]+Math.hypot(D[i][0]-D[i-1][0],D[i][1]-D[i-1][1]));}
+var L=cum[cum.length-1];
+var N=Math.round(L/2), STEP=L/N;
+var PX=new Float32Array(N), PY=new Float32Array(N);
+(function(){
+  var j=0,d,t;
+  for(var q=0;q<N;q++){
+    d=q*STEP;
+    while(cum[j+1]<d){j++;}
+    t=(d-cum[j])/((cum[j+1]-cum[j])||1);
+    PX[q]=D[j][0]+(D[j+1][0]-D[j][0])*t;
+    PY[q]=D[j][1]+(D[j+1][1]-D[j][1])*t;
+  }
+})();
+
+/* Segment-Marken: 0 Herz rechts, 1 Lungenarterie, 2 Lunge, 3 Lungenvene, 4 Herz links, 5 Aorta, 6 Körper, 7 Hohlvene */
+var M=[];
+V.forEach(function(v){
+  if(v.mark===undefined){return;}
+  var best=0,bd=1e9,q,dd;
+  for(q=0;q<N;q++){dd=Math.hypot(PX[q]-v.x,PY[q]-v.y);if(dd<bd){bd=dd;best=q;}}
+  M[v.mark]=best;
+});
+var ORDER=[2,3,4,5,6,7,0,1];
+var SEG=new Uint8Array(N), OX=new Float32Array(N);
+for(i=0;i<N;i++){
+  var s=1;
+  for(var o=0;o<ORDER.length;o++){if(M[ORDER[o]]<=i){s=ORDER[o];}}
+  SEG[i]=s;
+  var ox=0;
+  if(s===3||s===4||s===5){ox=1;}
+  else if(s===2){var u=(i-M[2])/(M[3]-M[2]);ox=u*u*(3-2*u);}
+  else if(s===6){var u2=(i-M[6])/(M[7]-M[6]);ox=1-u2*u2*(3-2*u2);}
+  OX[i]=ox;
+}
+var INFO=[
+  {c:'herz',w:13,tint:'blue'},
+  {c:'lunge',w:15,tint:'blue'},
+  {c:'lunge',w:9,grad:'gLung'},
+  {c:'lunge',w:15,tint:'red'},
+  {c:'herz',w:13,tint:'red'},
+  {c:'koerper',w:17,tint:'red'},
+  {c:'koerper',w:9,grad:'gBody'},
+  {c:'koerper',w:15,tint:'blue'}
+];
+function range(s){
+  var a=M[s], b=M[(s+1)%8], r=[],q;
+  if(b>a){for(q=a;q<=b;q++){r.push(q);}}
+  else{for(q=a;q<N;q++){r.push(q);}for(q=0;q<=b;q++){r.push(q);}}
+  return r;
+}
+function pathD(idx){
+  var d='',q;
+  for(q=0;q<idx.length;q++){d+=(q?'L':'M')+PX[idx[q]].toFixed(1)+' '+PY[idx[q]].toFixed(1);}
+  return d;
+}
+
+/* ---- Zeichnen: Röhren, Hervorhebung ---- */
+var gGlows=$('#glows'), gTubes=$('#tubes');
+var glows={};
+[7,1,0,2,3,4,5,6].forEach(function(s){
+  var idx=range(s), d=pathD(idx), info=INFO[s];
+  glows[s]=el('path',{d:d,'class':'glow'},gGlows);
+  if(s===1){
+    var cross=idx.filter(function(q){return PX[q]<300&&PY[q]>238&&PY[q]<288;});
+    if(cross.length){el('path',{d:pathD(cross),'class':'halo'},gTubes);}
+  }
+  var t=el('path',{d:d,'class':'tube','data-c':info.c},gTubes);
+  t.style.strokeWidth=info.w;
+  t.style.stroke=info.grad?('url(#'+info.grad+')'):('var(--'+info.tint+'-tint)');
+});
+
+/* ---- Herz ---- */
+function rr(x,y,w,h,r){
+  var a=r[0],b=r[1],c=r[2],d=r[3];
+  return 'M'+(x+a)+' '+y+'H'+(x+w-b)+'Q'+(x+w)+' '+y+' '+(x+w)+' '+(y+b)+'V'+(y+h-c)+'Q'+(x+w)+' '+(y+h)+' '+(x+w-c)+' '+(y+h)+'H'+(x+d)+'Q'+x+' '+(y+h)+' '+x+' '+(y+h-d)+'V'+(y+a)+'Q'+x+' '+y+' '+(x+a)+' '+y+'Z';
+}
+var gHeart=$('#heart');
+var CH={
+  ra:{x:327,y:235,w:70,h:60,r:[24,6,6,6],col:'blue',atrium:true},
+  la:{x:403,y:235,w:70,h:60,r:[6,24,6,6],col:'red',atrium:true},
+  rv:{x:327,y:301,w:70,h:76,r:[6,6,6,32],col:'blue',atrium:false},
+  lv:{x:403,y:301,w:70,h:86,r:[6,6,36,6],col:'red',atrium:false,thick:true}
+};
+Object.keys(CH).forEach(function(k){
+  var c=CH[k], d=rr(c.x,c.y,c.w,c.h,c.r);
+  c.cx=c.x+c.w/2; c.cy=c.y+c.h/2;
+  c.path=el('path',{d:d,'class':'chamber '+c.col+(c.thick?' thick':'')},gHeart);
+  c.ring=el('path',{d:d,'class':'ring'},gHeart);
+});
+
+/* ---- Gasaustausch ---- */
+var gGas=$('#gas'), GAS=[];
+function addGas(kind,x,y0,y1,ph,c){
+  var outer=el('g',{'data-c':c},gGas);
+  var g=el('g',{'class':'gas '+kind},outer);
+  el('circle',{r:10},g);
+  var t=el('text',{},g); t.textContent=kind==='o2'?'O₂':'CO₂';
+  GAS.push({g:g,x:x,y0:y0,y1:y1,ph:ph});
+}
+[340,400,460].forEach(function(x,k){addGas('o2',x,84,106,k/3,'lunge');});
+[370,430].forEach(function(x,k){addGas('co2',x,134,158,k/2+0.25,'lunge');});
+[340,400,460].forEach(function(x,k){addGas('o2',x,598,626,k/3,'koerper');});
+[370,430].forEach(function(x,k){addGas('co2',x,556,582,k/2+0.25,'koerper');});
+
+/* ---- Blutzellen ---- */
+var gCells=$('#cells');
+var NP=Math.round(L/32), SPACING=L/NP, cells=[];
+for(i=0;i<NP;i++){cells.push(el('circle',{'class':'cell',r:4.2},gCells));}
+
+/* ---- Farben aus dem Theme ---- */
+var CB=[39,99,200], CR=[213,53,45], dirty=true;
+function hex(s){s=(s||'').trim();if(s.charAt(0)==='#'){s=s.slice(1);}if(s.length!==6){return null;}return [0,2,4].map(function(q){return parseInt(s.substr(q,2),16);});}
+function readColors(){
+  var cs=getComputedStyle(document.documentElement);
+  CB=hex(cs.getPropertyValue('--blue'))||CB;
+  CR=hex(cs.getPropertyValue('--red'))||CR;
+  dirty=true;
+}
+readColors();
+try{window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change',readColors);}catch(e){}
+try{new MutationObserver(readColors).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});}catch(e){}
+
+/* ---- Animation ---- */
+var svg=$('#kreislauf');
+var reduced=false;
+try{reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;}catch(e){}
+var playing=!reduced, tempo=0.8, beat=0, offset=0, gasT=0, view='alle', last=null;
+var BEAT_BASE=1.5, SPEED=110;
+
+function pulses(){
+  var A=beat<0.2?Math.sin(Math.PI*beat/0.2):0;
+  var Vt=(beat>=0.22&&beat<0.55)?Math.sin(Math.PI*(beat-0.22)/0.33):0;
+  return {A:A,V:Vt};
+}
+function render(){
+  var p=pulses(), k, c, s, tf;
+  Object.keys(CH).forEach(function(key){
+    c=CH[key];
+    s=1-(c.atrium?0.09*p.A:0.13*p.V);
+    tf='translate('+c.cx+' '+c.cy+') scale('+s.toFixed(4)+') translate('+(-c.cx)+' '+(-c.cy)+')';
+    c.path.setAttribute('transform',tf);
+    c.ring.setAttribute('transform',tf);
+  });
+  for(k=0;k<NP;k++){
+    var d=(offset+k*SPACING)%L;
+    var idx=d/L*N, i0=Math.floor(idx)%N, i1=(i0+1)%N, f=idx-Math.floor(idx);
+    var x=PX[i0]+(PX[i1]-PX[i0])*f, y=PY[i0]+(PY[i1]-PY[i0])*f;
+    var o=OX[i0]+(OX[i1]-OX[i0])*f;
+    var seg=SEG[i0], info=INFO[seg];
+    var cr=Math.round(CB[0]+(CR[0]-CB[0])*o), cg=Math.round(CB[1]+(CR[1]-CB[1])*o), cb=Math.round(CB[2]+(CR[2]-CB[2])*o);
+    var dim=(view==='lunge'&&info.c==='koerper')||(view==='koerper'&&info.c==='lunge');
+    var ce=cells[k];
+    ce.setAttribute('cx',x.toFixed(1)); ce.setAttribute('cy',y.toFixed(1));
+    ce.setAttribute('fill','rgb('+cr+','+cg+','+cb+')');
+    ce.setAttribute('r',info.w>10?4.2:3.1);
+    ce.setAttribute('opacity',dim?0.14:1);
+  }
+  GAS.forEach(function(g){
+    var u=(gasT*0.35+g.ph)%1;
+    g.g.setAttribute('transform','translate('+g.x+' '+(g.y0+(g.y1-g.y0)*u).toFixed(1)+')');
+    g.g.setAttribute('opacity',Math.sin(Math.PI*u).toFixed(2));
+  });
+  dirty=false;
+}
+function frame(ts){
+  if(last===null){last=ts;}
+  var dt=Math.min(0.05,(ts-last)/1000); last=ts;
+  if(playing){
+    beat=(beat+dt*tempo/BEAT_BASE)%1;
+    var p=pulses();
+    offset=(offset+SPEED*tempo*(0.8+0.7*p.V)*dt)%L;
+    gasT+=dt*tempo;
+    render();
+  }else if(dirty){render();}
+  requestAnimationFrame(frame);
+}
+
+/* ---- Bedienung ---- */
+var playBtn=$('#play');
+function setPlaying(v){playing=v;playBtn.textContent=v?'Pause':'Start';last=null;}
+playBtn.addEventListener('click',function(){setPlaying(!playing);});
+setPlaying(playing);
+
+var tempoIn=$('#tempo'), tempoOut=$('#tempoOut');
+tempoIn.addEventListener('input',function(){tempo=parseFloat(tempoIn.value);tempoOut.textContent=Math.round(tempo*100)+' %';});
+
+var viewBtns=document.querySelectorAll('.seg button');
+function setView(v){
+  view=v; svg.setAttribute('data-view',v);
+  Array.prototype.forEach.call(viewBtns,function(b){b.setAttribute('aria-pressed',b.getAttribute('data-view')===v?'true':'false');});
+  dirty=true;
+}
+Array.prototype.forEach.call(viewBtns,function(b){b.addEventListener('click',function(){setView(b.getAttribute('data-view'));});});
+
+$('#labels-toggle').addEventListener('change',function(e){
+  if(e.target.checked){svg.classList.remove('no-labels');}else{svg.classList.add('no-labels');}
+});
+
+/* ---- Schritte ---- */
+var STEPS=[
+  {n:'Überblick',h:'Ein geschlossener Kreislauf mit zwei Teilen',
+   p:'Das Herz ist die Pumpe. Das Blut fließt immer im Kreis. Es gibt zwei Teile: Im Lungenkreislauf fließt das Blut vom Herzen zur Lunge und zurück. Im Körperkreislauf fließt es vom Herzen durch den Körper und zurück. Darum heißt das System doppelter Kreislauf.',
+   segs:[],ch:[]},
+  {n:'1',h:'Das Blut kommt zum Herzen zurück',
+   p:'Aus dem Körper fließt sauerstoffarmes Blut durch die Hohlvene in den rechten Vorhof. Wir zeichnen es blau, weil es wenig Sauerstoff (O₂) enthält.',
+   segs:[7],ch:['ra']},
+  {n:'2',h:'Die rechte Kammer pumpt zur Lunge',
+   p:'Vom rechten Vorhof fließt das Blut in die rechte Kammer. Sie pumpt es durch die Lungenarterie zur Lunge. Arterien führen immer vom Herzen weg.',
+   segs:[0,1],ch:['rv']},
+  {n:'3',h:'In der Lunge wird das Blut mit Sauerstoff beladen',
+   p:'In den feinen Kapillaren der Lunge gibt das Blut Kohlenstoffdioxid (CO₂) ab, das wir ausatmen. Es nimmt Sauerstoff (O₂) auf, den wir eingeatmet haben. Das Blut wird sauerstoffreich und färbt sich rot.',
+   segs:[2],ch:[]},
+  {n:'4',h:'Zurück zum Herzen',
+   p:'Die Lungenvene bringt das sauerstoffreiche Blut in den linken Vorhof. Venen führen immer zum Herzen hin. Merke: Die Lungenvene enthält sauerstoffreiches Blut.',
+   segs:[3],ch:['la']},
+  {n:'5',h:'Die linke Kammer pumpt in den Körper',
+   p:'Vom linken Vorhof fließt das Blut in die linke Kammer. Ihre Muskelwand ist besonders dick, denn sie pumpt das Blut mit viel Kraft durch die Aorta in den ganzen Körper.',
+   segs:[4,5],ch:['lv']},
+  {n:'6',h:'Im Körper gibt das Blut Sauerstoff ab',
+   p:'In den Kapillaren der Organe und Muskeln gibt das Blut Sauerstoff (O₂) ab und nimmt Kohlenstoffdioxid (CO₂) auf. Es wird sauerstoffarm. Über die Hohlvene fließt es zurück zum rechten Vorhof. Der Kreislauf ist geschlossen.',
+   segs:[6,7],ch:['ra']}
+];
+var step=0, nav=$('#stepnav'), navBtns=[];
+STEPS.forEach(function(st,q){
+  var b=document.createElement('button');
+  b.type='button'; b.textContent=q===0?'Überblick':st.n;
+  b.setAttribute('aria-label',q===0?'Überblick':('Schritt '+q+' von 6'));
+  b.addEventListener('click',function(){setStep(q);});
+  nav.appendChild(b); navBtns.push(b);
+});
+function setStep(q){
+  step=Math.max(0,Math.min(STEPS.length-1,q));
+  var st=STEPS[step];
+  $('#stepKicker').textContent=step===0?'Überblick':('Schritt '+step+' von 6');
+  $('#stepTitle').textContent=st.h;
+  $('#stepText').textContent=st.p;
+  navBtns.forEach(function(b,k){if(k===step){b.setAttribute('aria-current','step');}else{b.removeAttribute('aria-current');}});
+  Object.keys(glows).forEach(function(s){glows[s].classList.toggle('on',st.segs.indexOf(parseInt(s,10))>=0);});
+  Object.keys(CH).forEach(function(k){CH[k].ring.classList.toggle('on',st.ch.indexOf(k)>=0);});
+  $('#prev').disabled=step===0;
+  $('#next').disabled=step===STEPS.length-1;
+  setView('alle');
+}
+$('#prev').addEventListener('click',function(){setStep(step-1);});
+$('#next').addEventListener('click',function(){setStep(step+1);});
+document.addEventListener('keydown',function(e){
+  if(e.target!==document.body){return;}
+  if(e.key===' '){e.preventDefault();setPlaying(!playing);}
+  else if(e.key==='ArrowRight'){setStep(step+1);}
+  else if(e.key==='ArrowLeft'){setStep(step-1);}
+});
+
+setStep(0);
+render();
+requestAnimationFrame(frame);
+})();
+</script>
+
+</body></html>
